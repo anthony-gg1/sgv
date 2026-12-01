@@ -1,39 +1,94 @@
 /* ============================================
-   SGV - Estilos Customizados com TailwindCSS
+   SGV — Design System & Estilos Customizados
+   Inspirado na arquitetura híbrida de perfis
    ============================================ */
 
-/* Root Variables */
 :root {
-  --primary-color: #4f46e5;
-  --primary-dark: #4338ca;
-  --secondary-color: #7c3aed;
-  --accent-color: #10b981;
-  --warn-color: #f59e0b;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --profile-accent: #059669;
+  --profile-accent-soft: rgba(5, 150, 105, 0.12);
+  --profile-gradient: linear-gradient(135deg, #059669 0%, #0d9488 100%);
 }
 
-/* Global Styles */
+html[data-profile="empresa"] {
+  --profile-accent: #059669;
+  --profile-accent-soft: rgba(5, 150, 105, 0.12);
+  --profile-gradient: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+}
+
+html[data-profile="dono"] {
+  --profile-accent: #4f46e5;
+  --profile-accent-soft: rgba(79, 70, 229, 0.12);
+  --profile-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+
 html {
   scroll-behavior: smooth;
+  font-family: var(--font-sans);
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased selection:bg-indigo-500 selection:text-white;
+  font-family: var(--font-sans);
 }
 
-html.dark body {
-  @apply bg-slate-950 text-slate-100;
+/* Segmented Control (Seletor de Perfil Empresa vs Dono) */
+.sgv-profile-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
-/* Smooth theme transitions on specific interactive elements */
-nav, main, footer, .card-theme, input, select, textarea, button, table, thead, tbody, tr, th, td {
-  @apply transition-colors duration-200;
+html.dark .sgv-profile-switcher {
+  background-color: rgba(15, 23, 42, 0.85);
+  border-color: rgba(51, 65, 85, 0.8);
 }
 
-/* Animations */
-@keyframes fadeIn {
+.sgv-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.dark .sgv-profile-btn {
+  color: #94a3b8;
+}
+
+.sgv-profile-btn:hover {
+  color: #0f172a;
+}
+
+html.dark .sgv-profile-btn:hover {
+  color: #f8fafc;
+}
+
+.sgv-profile-btn.active-empresa {
+  background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+}
+
+.sgv-profile-btn.active-dono {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+/* Animações */
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -41,52 +96,42 @@ nav, main, footer, .card-theme, input, select, textarea, button, table, thead, t
   }
 }
 
-@keyframes slideIn {
+@keyframes modalScaleIn {
   from {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: scale(0.96) translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes pulse-soft {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.8;
+    transform: scale(1) translateY(0);
   }
 }
 
 .fade-in {
-  animation: fadeIn 0.25s ease-out forwards;
+  animation: fadeInUp 0.22s ease-out forwards;
 }
 
-.slide-in {
-  animation: slideIn 0.25s ease-out forwards;
+.modal-animate {
+  animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.pulse-soft {
-  animation: pulse-soft 2s ease-in-out infinite;
+/* Container de Gráficos */
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
 }
 
-/* Gradient Text */
-.gradient-text {
-  @apply bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 dark:from-indigo-400 dark:via-purple-400 dark:to-violet-400 bg-clip-text text-transparent;
+.chart-container-lg {
+  position: relative;
+  height: 340px;
+  width: 100%;
 }
 
-/* Card Hover Effect */
-.card-hover {
-  @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
-}
-
-/* Custom Scrollbar - Light and Dark */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -104,7 +149,6 @@ html.dark ::-webkit-scrollbar-track {
 
 html.dark ::-webkit-scrollbar-thumb {
   background: #334155;
-  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -115,25 +159,18 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
 
-/* Chart Container */
-.chart-container {
-  position: relative;
-  height: 300px;
-}
-
-/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    @apply !transition-none !animate-none;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* Print Styles */
 @media print {
-  nav, footer, .no-print {
-    @apply hidden;
+  aside, header, footer, .no-print {
+    display: none !important;
   }
   main {
-    @apply p-0;
+    padding: 0 !important;
   }
 }

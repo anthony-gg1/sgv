@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produtos & Estoque — SGV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/theme.js"></script>
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <main>
+    <div id="produtos-root" class="space-y-6"></div>
+
+    <!-- Modal Exclusivo de Cadastro / Edição de Produto -->
+    <div id="modal-produto" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div class="modal-animate bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+            </div>
+            <div>
+              <h3 id="modal-produto-title" class="text-lg font-bold text-slate-900 dark:text-white">Novo Produto</h3>
+              <p id="modal-produto-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Defina preços e quantidade inicial em estoque</p>
+            </div>
+          </div>
+          <button type="button" id="btn-fechar-modal-produto" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <form id="form-produto-modal" class="p-6 space-y-4">
+          <input type="hidden" id="produto-id">
+
+          <div>
+            <label for="produto-nome" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Nome do Produto *</label>
+            <input type="text" id="produto-nome" required
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Ex: Café Gourmet 500g">
+          </div>
+
+          <div>
+            <label for="produto-descricao" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Descrição <span class="font-normal lowercase text-slate-400">(opcional)</span></label>
+            <input type="text" id="produto-descricao"
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Ex: Torra média, embalagem valvulada">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="produto-venda" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Preço de Venda (R$) *</label>
+              <input type="number" id="produto-venda" step="0.01" min="0" required
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="0,00">
+            </div>
+            <div>
+              <label for="produto-custo" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Preço de Custo (R$) *</label>
+              <input type="number" id="produto-custo" step="0.01" min="0" required
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="0,00">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="produto-estoque" id="label-produto-estoque" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Estoque Inicial (un.) *</label>
+              <input type="number" id="produto-estoque" step="1" min="0" required
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="Ex: 20">
+            </div>
+            <div>
+              <label for="produto-estoque-minimo" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">Estoque Mínimo (alerta)</label>
+              <input type="number" id="produto-estoque-minimo" step="1" min="0" value="5" required
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <!-- Preview em tempo real de lucro/margem -->
+          <div id="produto-margem-preview" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+            <span class="text-slate-600 dark:text-slate-400 font-medium">Margem estimada por unidade:</span>
+            <span id="produto-margem-valor" class="font-extrabold text-emerald-600 dark:text-emerald-400">R$ 0,00 (0%)</span>
+          </div>
+
+          <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" id="btn-cancelar-modal-produto" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+            <button type="submit" id="btn-salvar-produto" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-sm">Salvar Produto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/produtos.js"></script>
+</body>
+</html>

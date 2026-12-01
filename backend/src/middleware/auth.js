@@ -11,11 +11,25 @@ function authMiddleware(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.empresa = payload;
+    req.empresa = {
+      ...payload,
+      role: payload.role === 'FUNCIONARIO' ? 'FUNCIONARIO' : 'DONO',
+    };
     next();
   } catch {
     return res.status(401).json({ erro: 'Token inválido ou expirado.' });
   }
 }
+
+function requireDono(req, res, next) {
+  if (!req.empresa || req.empresa.role !== 'DONO') {
+    return res.status(403).json({
+      erro: 'Acesso restrito ao Dono da Empresa.',
+    });
+  }
+  return next();
+}
+
+authMiddleware.requireDono = requireDono;
 
 module.exports = authMiddleware;
